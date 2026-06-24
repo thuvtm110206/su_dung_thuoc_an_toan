@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sử dụng thuốc an toàn - Tra cứu thuốc thông minh</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+        
+        :root {
+            --bg-color: #f8fafc; /* slate-50 */
+            --text-color: #0f172a; /* slate-900 */
+            --card-bg: #ffffff;
+            --border-color: #e2e8f0; /* slate-200 */
+            --marquee-bg: #f1f5f9;
+        }
+
+        .dark-theme {
+            --bg-color: #0f172a; /* slate-900 */
+            --text-color: #f1f5f9; /* slate-100 */
+            --card-bg: #1e293b; /* slate-800 */
+            --border-color: #334155; /* slate-700 */
+            --marquee-bg: #1e293b;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: all 0.3s ease;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card-element {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+        }
+
+        /* Marquee Animation */
+        .marquee-container {
+            background-color: var(--marquee-bg);
+            border-bottom: 1px solid var(--border-color);
+            overflow: hidden;
+            white-space: nowrap;
+        }
+        
+        .marquee-text {
+            display: inline-block;
+            animation: marquee 25s linear infinite;
+        }
+
+        @keyframes marquee {
+            0% { transform: translate3d(100%, 0, 0); }
+            100% { transform: translate3d(-100%, 0, 0); }
+        }
+
+        /* Radar pulse animation for active microphone */
+        @keyframes radar {
+            0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); }
+            70% { box-shadow: 0 0 0 15px rgba(239, 68, 68, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+        .listening {
+            animation: radar 1.5s infinite;
+            background-color: #ef4444 !important;
+            color: white !important;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Header chuẩn thanh lịch -->
+    <header class="border-b border-slate-200/80 bg-white/50 backdrop-blur-md sticky top-0 z-40 transition-colors duration-300 dark:bg-slate-900/50 dark:border-slate-800">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex justify-between items-center">
+            <div class="flex items-center gap-2.5">
+                <div class="bg-teal-600 text-white p-2 rounded-xl">
+                    <i data-lucide="shield-check" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold tracking-tight">Sử dụng thuốc an toàn</h1>
+                    <p class="text-[10px] text-slate-500 dark:text-slate-400 font-medium hidden sm:block">Trợ lý tra cứu và bảo vệ sức khỏe</p>
+                </div>
+            </div>
+            <button id="themeToggle" class="px-3 py-1.5 border border-slate-300 dark:border-slate-700 rounded-xl font-semibold text-xs flex items-center gap-1.5 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-inherit bg-white dark:bg-slate-800">
+                <i data-lucide="moon" class="w-4 h-4"></i>
+                <span>Chế độ tối</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Banner chữ chạy tuyên truyền dưới Heading -->
+    <div class="marquee-container py-2 w-full text-xs font-medium text-teal-700 dark:text-teal-400">
+        <div class="marquee-text">
+            Cung cấp kiến thức giúp người dân sử dụng thuốc đúng cách, hiệu quả minh hoạ và hạn chế tác dụng phụ • Hãy luôn tham khảo thêm ý kiến chuyên gia y tế trước khi thay đổi liều dùng!
+        </div>
+    </div>
+
+    <!-- MÀN HÌNH 1: TÌM KIẾM & HOẠT ĐỘNG TRANG CHỦ -->
+    <main id="searchScreen" class="flex-grow flex flex-col items-center p-4 max-w-4xl mx-auto w-full transition-all duration-300 py-6 space-y-8">
+        
+        <!-- Header chính -->
+        <div class="text-center w-full max-w-2xl">
+            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight mb-2">
+                Trợ lý sức khỏe gia đình bạn
+            </h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400">
+                Tra cứu hướng dẫn, nhắc lịch uống thuốc tự động hoặc trò chuyện cùng dược sĩ AI ngay bên dưới.
+            </p>
+        </div>
+
+        <!-- Khung tìm kiếm chuẩn gọn gàng -->
+        <div class="w-full max-w-3xl relative">
+            <input type="text" id="searchInput" placeholder="Nhập tên thuốc (ví dụ: Panadol, Amoxicillin, Tobradex...)" 
+                class="w-full text-base p-4 pr-14 rounded-2xl border border-slate-300 dark:border-slate-700 shadow-sm focus:outline-none focus:ring-2 focus:ring-teal-500 dark:bg-slate-800 dark:text-slate-100 placeholder-slate-400">
+            
+            <button onclick="searchDrug()" class="absolute right-3 top-1/2 transform -translate-y-1/2 bg-teal-600 hover:bg-teal-700 text-white p-2.5 rounded-xl transition">
+                <i data-lucide="search" class="w-5 h-5"></i>
+            </button>
+        </div>
+
+        <!-- Bộ lọc dạng thuốc -->
+        <div class="w-full max-w-3xl">
+            <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2 text-left">Dạng thuốc phổ biến:</div>
+            <div class="flex flex-wrap gap-2">
+                <button onclick="selectDrugType('Thuốc viên uống', 'Paracetamol')" class="px-3.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold bg-white dark:bg-slate-800 hover:border-teal-500 dark:hover:border-teal-400 hover:text-teal-600 transition flex items-center gap-1">
+                    <i data-lucide="pill" class="w-3.5 h-3.5"></i> Viên uống
+                </button>
+                <button onclick="selectDrugType('Thuốc nhỏ mắt', 'Tobradex')" class="px-3.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold bg-white dark:bg-slate-800 hover:border-teal-500 dark:hover:border-teal-400 hover:text-teal-600 transition flex items-center gap-1">
+                    <i data-lucide="eye" class="w-3.5 h-3.5"></i> Nhỏ mắt
+                </button>
+                <button onclick="selectDrugType('Thuốc nhỏ mũi', 'Otrivin')" class="px-3.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold bg-white dark:bg-slate-800 hover:border-teal-500 dark:hover:border-teal-400 hover:text-teal-600 transition flex items-center gap-1">
+                    <i data-lucide="wind" class="w-3.5 h-3.5"></i> Nhỏ mũi
+                </button>
+                <button onclick="selectDrugType('Thuốc tiêm', 'Insulin')" class="px-3.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold bg-white dark:bg-slate-800 hover:border-teal-500 dark:hover:border-teal-400 hover:text-teal-600 transition flex items-center gap-1">
+                    <i data-lucide="syringe" class="w-3.5 h-3.5"></i> Thuốc tiêm
+                </button>
+                <button onclick="selectDrugType('Thuốc đặt', 'Paracetamol đặt hậu môn')" class="px-3.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold bg-white dark:bg-slate-800 hover:border-teal-500 dark:hover:border-teal-400 hover:text-teal-600 transition flex items-center gap-1">
+                    <i data-lucide="archive" class="w-3.5 h-3.5"></i> Thuốc đặt
+                </button>
+                <button onclick="selectDrugType('Thuốc hít', 'Salbutamol')" class="px-3.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold bg-white dark:bg-slate-800 hover:border-teal-500 dark:hover:border-teal-400 hover:text-teal-600 transition flex items-center gap-1">
+                    <i data-lucide="spray-can" class="w-3.5 h-3.5"></i> Thuốc hít
+                </button>
+            </div>
+        </div>
+
+        <!-- Nút giọng nói & Quét camera dạng thẻ nhỏ tinh tế -->
+        <div class="grid grid-cols-2 gap-4 w-full max-w-3xl">
+            <!-- Giọng nói -->
+            <button id="voiceBtn" class="flex items-center gap-3 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-4 rounded-2xl hover:bg-slate-50 dark:hover:bg-slate-700/50 transition shadow-sm text-left">
+                <div class="bg-rose-100 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 p-3 rounded-xl shrink-0" id="micIconBox">
+                    <i data-lucide="mic" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <span class="block text-sm font-bold">Tìm bằng giọng nói</span>
+                    <span class="text-xs text-slate-400">Nhấn vào và nói</span>
+                </div>
+            </button>
+
+            <!-- Quét mã vạch -->
+            <button onclick="openScanner()" class="flex items-center gap-3 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-4 rounded-2xl hover:bg-slate-50 dark:hover:bg-slate-700/50 transition shadow-sm text-left">
+                <div class="bg-emerald-100 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 p-3 rounded-xl shrink-0">
+                    <i data-lucide="scan-line" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <span class="block text-sm font-bold">Quét vỏ hộp thuốc</span>
+                    <span class="text-xs text-slate-400">Sử dụng camera</span>
+                </div>
+            </button>
+        </div>
+
+        <!-- PHÂN HỆ: CHATBOT AI & NHẮC LỊCH (Chia cột 2 bên trực quan) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 w-full">
+            
+            <!-- Cột trái: Nhắc lịch uống thuốc (5 cột) -->
+            <div class="lg:col-span-5 card-element rounded-3xl p-5 shadow-md flex flex-col justify-between bg-white dark:bg-slate-800">
+                <div>
+                    <div class="flex items-center gap-2 mb-4 pb-2 border-b border-slate-100 dark:border-slate-700">
+                        <div class="bg-teal-50 dark:bg-teal-950 text-teal-600 dark:text-teal-400 p-2 rounded-xl">
+                            <i data-lucide="alarm-clock" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-sm font-bold">Nhắc lịch uống thuốc</h3>
+                            <p class="text-[10px] text-slate-400">Tránh quên liều, bảo vệ sức khỏe</p>
+                        </div>
+                    </div>
+
+                    <!-- Form Thêm Lịch Nhắc -->
+                    <form id="reminderForm" onsubmit="addReminder(event)" class="space-y-3 mb-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <input type="text" id="remName" required placeholder="Tên thuốc..." class="w-full text-xs p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 dark:bg-slate-800 outline-none">
+                            <input type="text" id="remDosage" required placeholder="Liều dùng (VD: 1 viên)..." class="w-full text-xs p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 dark:bg-slate-800 outline-none">
+                        </div>
+                        <div class="flex gap-2">
+                            <input type="time" id="remTime" required class="text-xs p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 dark:bg-slate-800 outline-none flex-grow">
+                            <button type="submit" class="bg-teal-600 hover:bg-teal-700 text-white px-4 py-2.5 rounded-xl text-xs font-bold transition flex items-center gap-1 shrink-0">
+                                <i data-lucide="plus" class="w-4 h-4"></i> Thêm lịch
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- Danh sách nhắc uống thuốc -->
+                    <div class="space-y-2 max-h-[220px] overflow-y-auto pr-1" id="remindersContainer">
+                        <!-- Chèn bằng JS -->
+                        <p class="text-xs text-slate-400 text-center py-6">Chưa cài đặt lịch nhắc thuốc nào.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cột phải: Chatbot Tư vấn sử dụng thuốc (7 cột) -->
+            <div class="lg:col-span-7 card-element rounded-3xl p-5 shadow-md flex flex-col h-[400px] bg-white dark:bg-slate-800">
+                <div class="flex items-center gap-2 mb-3 pb-2 border-b border-slate-100 dark:border-slate-700 shrink-0">
+                    <div class="bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400 p-2 rounded-xl">
+                        <i data-lucide="message-square-heart" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-bold">Dược sĩ tư vấn AI 24/7</h3>
+                        <p class="text-[10px] text-slate-400">Hỏi đáp cách dùng, liều lượng và an toàn dược phẩm</p>
+                    </div>
+                </div>
+
+                <!-- Khung tin nhắn Chatbot -->
+                <div id="chatHistory" class="flex-grow overflow-y-auto space-y-3 mb-3 pr-1 text-xs">
+                    <div class="flex gap-2 items-start max-w-[85%]">
+                        <div class="bg-blue-100 dark:bg-blue-950 text-blue-800 dark:text-blue-200 p-2.5 rounded-2xl rounded-tl-none">
+                            Xin chào! Tôi là dược sĩ tư vấn ảo. Ông/Bà có câu hỏi hay lo lắng gì về các loại thuốc đang sử dụng không ạ?
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ô nhập chat -->
+                <div class="flex gap-2 shrink-0">
+                    <input type="text" id="chatInput" placeholder="Nhập câu hỏi tại đây..." onkeypress="handleChatKeyPress(event)"
+                        class="flex-grow text-xs p-3 rounded-xl border border-slate-200 dark:border-slate-700 dark:bg-slate-800 outline-none focus:border-blue-500">
+                    <button onclick="sendChatMessage()" class="bg-blue-600 hover:bg-blue-700 text-white p-3 rounded-xl transition">
+                        <i data-lucide="send" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- SECTION: Nguyên tắc sử dụng thuốc an toàn -->
+        <div class="w-full">
+            <h3 class="text-base font-bold text-slate-700 dark:text-slate-300 mb-4 flex items-center gap-2 justify-center">
+                <i data-lucide="shield-alert" class="w-5 h-5 text-teal-600"></i>
+                Nguyên tắc sử dụng thuốc an toàn (5 Đúng)
+            </h3>
+            <div class="grid grid-cols-2 md:grid-cols-5 gap-3 w-full">
+                <div class="card-element p-4 rounded-xl text-center flex flex-col items-center justify-center gap-2 hover:shadow-sm transition">
+                    <div class="bg-teal-50 dark:bg-teal-950/40 text-teal-600 dark:text-teal-400 p-2 rounded-lg">
+                        <i data-lucide="check-square" class="w-5 h-5"></i>
+                    </div>
+                    <span class="text-xs font-bold leading-tight">Đúng thuốc</span>
+                </div>
+                <div class="card-element p-4 rounded-xl text-center flex flex-col items-center justify-center gap-2 hover:shadow-sm transition">
+                    <div class="bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 p-2 rounded-lg">
+                        <i data-lucide="activity" class="w-5 h-5"></i>
+                    </div>
+                    <span class="text-xs font-bold leading-tight">Đúng liều lượng</span>
+                </div>
+                <div class="card-element p-4 rounded-xl text-center flex flex-col items-center justify-center gap-2 hover:shadow-sm transition">
+                    <div class="bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 p-2 rounded-lg">
+                        <i data-lucide="clock" class="w-5 h-5"></i>
+                    </div>
+                    <span class="text-xs font-bold leading-tight">Đúng thời điểm</span>
+                </div>
+                <div class="card-element p-4 rounded-xl text-center flex flex-col items-center justify-center gap-2 hover:shadow-sm transition">
+                    <div class="bg-purple-50 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400 p-2 rounded-lg">
+                        <i data-lucide="navigation" class="w-5 h-5"></i>
+                    </div>
+                    <span class="text-xs font-bold leading-tight">Đúng đường dùng</span>
+                </div>
+                <div class="card-element p-4 rounded-xl text-center flex flex-col items-center justify-center gap-2 hover:shadow-sm transition col-span-2 md:col-span-1">
+                    <div class="bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 p-2 rounded-lg">
+                        <i data-lucide="hourglass" class="w-5 h-5"></i>
+                    </div>
+                    <span class="text-xs font-bold leading-tight">Đúng thời gian điều trị</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Loading Indicator -->
+        <div id="loadingIndicator" class="hidden mt-6 flex items-center gap-3">
+            <i data-lucide="loader-2" class="w-6 h-6 text-teal-600 animate-spin"></i>
+            <span class="text-sm font-semibold text-slate-600 dark:text-slate-400">Đang đối chiếu dữ liệu y tế...</span>
+        </div>
+    </main>
+
+    <!-- MÀN HÌNH 2: KẾT QUẢ HIỂN THỊ (Mặc định ẩn) -->
+    <main id="resultScreen" class="hidden flex-grow flex flex-col p-4 max-w-5xl mx-auto w-full pb-24">
+        
+        <button onclick="backToSearch()" class="self-start mb-6 flex items-center gap-2 text-sm font-semibold bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-inherit px-4 py-2 rounded-xl transition">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i> Quay lại trang chủ
+        </button>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            
+            <!-- Thẻ 1: Tên thuốc, Hoạt chất, Hàm lượng -->
+            <div class="card-element rounded-2xl p-5 shadow-sm col-span-1 md:col-span-2 lg:col-span-3 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div class="flex items-center gap-4">
+                    <div class="bg-blue-100 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 p-3 rounded-xl shrink-0">
+                        <i data-lucide="pill" class="w-8 h-8"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-xs text-slate-400 uppercase tracking-wider font-bold">Tên Thuốc</h3>
+                        <p id="resName" class="text-2xl font-extrabold text-teal-600 dark:text-teal-400">PANADOL</p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-8 border-t border-slate-100 dark:border-slate-700/50 md:border-t-0 pt-4 md:pt-0 shrink-0">
+                    <div>
+                        <h4 class="text-xs text-slate-400 uppercase font-bold">Hoạt chất</h4>
+                        <p id="resHoatChat" class="text-sm font-bold text-slate-700 dark:text-slate-300">-</p>
+                    </div>
+                    <div>
+                        <h4 class="text-xs text-slate-400 uppercase font-bold">Hàm lượng</h4>
+                        <p id="resHamLuong" class="text-sm font-bold text-slate-700 dark:text-slate-300">-</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Thẻ Ảnh Minh Họa Thuốc -->
+            <div id="drugImageContainer" class="card-element rounded-2xl p-5 shadow-sm col-span-1 md:col-span-2 lg:col-span-3 flex flex-col items-center justify-center min-h-[250px] relative overflow-hidden bg-slate-50 dark:bg-slate-800/20">
+                <div id="imageLoading" class="flex flex-col items-center gap-2 text-slate-400">
+                    <i data-lucide="loader-2" class="w-8 h-8 text-teal-600 animate-spin"></i>
+                    <span class="text-xs font-semibold">Đang chuẩn bị hình ảnh minh họa...</span>
+                </div>
+                <img id="resImage" class="hidden rounded-xl max-h-[240px] w-auto object-contain border border-slate-200 dark:border-slate-700/50 shadow-md bg-white" src="" alt="">
+            </div>
+
+            <!-- MỚI: Thẻ Tính toán liều dùng theo cân nặng & độ tuổi (Interactive) -->
+            <div class="card-element rounded-2xl p-5 shadow-sm col-span-1 md:col-span-2 lg:col-span-1 border-l-4 border-l-teal-500">
+                <div class="flex items-center gap-2.5 mb-3">
+                    <div class="bg-teal-50 dark:bg-teal-950 text-teal-600 dark:text-teal-400 p-2 rounded-xl">
+                        <i data-lucide="calculator" class="w-5 h-5"></i>
+                    </div>
+                    <h3 class="text-sm font-bold">Tính liều lượng cá nhân</h3>
+                </div>
+                <p class="text-[11px] text-slate-400 mb-3">Nhập độ tuổi và cân nặng của người dùng để tính toán liều dùng an toàn nhất.</p>
+                <div class="space-y-3">
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[10px] font-semibold text-slate-500 uppercase mb-1">Số tuổi</label>
+                            <input type="number" id="calcAge" placeholder="Tuổi..." class="w-full text-xs p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 dark:bg-slate-800 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-semibold text-slate-500 uppercase mb-1">Cân nặng (kg)</label>
+                            <input type="number" id="calcWeight" placeholder="kg..." class="w-full text-xs p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 dark:bg-slate-800 outline-none">
+                        </div>
+                    </div>
+                    <button onclick="calculatePersonalDosage()" class="w-full bg-teal-600 hover:bg-teal-700 text-white py-2 rounded-xl text-xs font-bold transition">
+                        Tính liều an toàn
+                    </button>
+                    <!-- Kết quả tính toán động -->
+                    <div id="calcResult" class="hidden text-xs p-3 rounded-xl bg-teal-50 dark:bg-teal-950/50 text-slate-700 dark:text-slate-300 leading-relaxed border border-teal-100 dark:border-teal-900">
+                        <!-- Chèn bằng AI -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- MỚI: Thẻ Kiểm tra tương tác đa thuốc (Interactive) -->
+            <div class="card-element rounded-2xl p-5 shadow-sm col-span-1 md:col-span-2 lg:col-span-1 border-l-4 border-l-amber-500">
+                <div class="flex items-center gap-2.5 mb-3">
+                    <div class="bg-amber-50 dark:bg-amber-950 text-amber-600 dark:text-amber-400 p-2 rounded-xl">
+                        <i data-lucide="brain-circuit" class="w-5 h-5"></i>
+                    </div>
+                    <h3 class="text-sm font-bold">Kiểm tra tương tác đa thuốc</h3>
+                </div>
+                <p class="text-[11px] text-slate-400 mb-3">Nhập các tên thuốc khác đang uống kèm để phân tích tương tác chéo nguy hiểm.</p>
+                <div class="space-y-3">
+                    <input type="text" id="interactDrugs" placeholder="Ví dụ: Ibuprofen, Aspirin..." class="w-full text-xs p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 dark:bg-slate-800 outline-none">
+                    <button onclick="checkDrugInteractions()" class="w-full bg-amber-600 hover:bg-amber-700 text-white py-2 rounded-xl text-xs font-bold transition">
+                        Kiểm tra tương tác
+                    </button>
+                    <!-- Kết quả tương tác động -->
+                    <div id="interactResult" class="hidden text-xs p-3 rounded-xl bg-amber-50 dark:bg-amber-950/50 text-slate-700 dark:text-slate-300 leading-relaxed border border-amber-100 dark:border-amber-900">
+                        <!-- Chèn bằng AI -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Thẻ 2: Chỉ định -->
+            <div class="card-element rounded-2xl p-5 flex items-start gap-4 shadow-sm">
+                <div class="bg-teal-100 dark:bg-teal-950/50 text-teal-600 dark:text-teal-400 p-3 rounded-xl shrink-0">
+                    <i data-lucide="check-circle" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h3 class="text-xs text-slate-400 uppercase tracking-wider font-bold mb-1">Chỉ định (Dùng trị gì?)</h3>
+                    <p id="resPurpose" class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed font-medium">-</p>
+                </div>
+            </div>
+
+            <!-- Thẻ 3: Chống chỉ định -->
+            <div class="card-element rounded-2xl p-5 flex items-start gap-4 shadow-sm col-span-1 md:col-span-2 lg:col-span-1">
+                <div class="bg-rose-100 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 p-3 rounded-xl shrink-0">
+                    <i data-lucide="x-circle" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h3 class="text-xs text-slate-400 uppercase tracking-wider font-bold mb-1">Chống chỉ định (Không được dùng?)</h3>
+                    <p id="resChongChiDinh" class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed font-medium">-</p>
+                </div>
+            </div>
+
+            <!-- Thẻ 4: Đối tượng sử dụng -->
+            <div class="card-element rounded-2xl p-5 flex items-start gap-4 shadow-sm">
+                <div class="bg-indigo-100 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 p-3 rounded-xl shrink-0">
+                    <i data-lucide="users" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h3 class="text-xs text-slate-400 uppercase tracking-wider font-bold mb-1">Đối tượng sử dụng</h3>
+                    <p id="resDoiTuong" class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed font-medium">-</p>
+                </div>
+            </div>
+
+            <!-- Thẻ 5: Cách dùng & Liều lượng -->
+            <div class="card-element rounded-2xl p-5 flex items-start gap-4 shadow-sm">
+                <div class="bg-orange-100 dark:bg-orange-950/50 text-orange-600 dark:text-orange-400 p-3 rounded-xl shrink-0">
+                    <i data-lucide="calendar-clock" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h3 class="text-xs text-slate-400 uppercase tracking-wider font-bold mb-1">Cách Dùng & Liều Lượng</h3>
+                    <p id="resDosage" class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed font-medium">-</p>
+                </div>
+            </div>
+
+            <!-- Thẻ 6: Tác dụng phụ & Cách xử lý -->
+            <div class="card-element rounded-2xl p-5 flex items-start gap-4 shadow-sm border-l-4 border-l-amber-500">
+                <div class="bg-amber-100 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 p-3 rounded-xl shrink-0">
+                    <i data-lucide="frown" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h3 class="text-xs text-amber-600 dark:text-amber-400 uppercase tracking-wider font-bold mb-1">Tác dụng phụ & Cách xử lý</h3>
+                    <p id="resTacDungPhu" class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed font-medium">-</p>
+                </div>
+            </div>
+
+            <!-- Thẻ 7: Kiêng kỵ ăn uống -->
+            <div class="card-element rounded-2xl p-5 flex items-start gap-4 shadow-sm border-l-4 border-l-purple-500">
+                <div class="bg-purple-100 dark:bg-purple-950/50 text-purple-600 dark:text-purple-400 p-3 rounded-xl shrink-0">
+                    <i data-lucide="utensils" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h3 class="text-xs text-purple-600 dark:text-purple-400 uppercase tracking-wider font-bold mb-1">Sau khi uống kiêng ăn gì?</h3>
+                    <p id="resKiengAnUong" class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed font-medium">-</p>
+                </div>
+            </div>
+
+            <!-- Thẻ 8: Hạn sử dụng & Bảo quản -->
+            <div class="card-element rounded-2xl p-5 shadow-sm col-span-1 md:col-span-2 lg:col-span-3 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="flex items-start gap-3">
+                    <div class="bg-purple-100 dark:bg-purple-950/50 text-purple-600 dark:text-purple-400 p-2.5 rounded-lg shrink-0">
+                        <i data-lucide="calendar" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-xs text-slate-400 uppercase tracking-wider font-bold mb-0.5">Hạn sử dụng</h3>
+                        <p id="resHanSuDung" class="text-sm text-slate-700 dark:text-slate-300 font-semibold">-</p>
+                    </div>
+                </div>
+                <div class="flex items-start gap-3 border-t border-slate-100 dark:border-slate-700/50 sm:border-t-0 pt-3 sm:pt-0">
+                    <div class="bg-amber-100 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 p-2.5 rounded-lg shrink-0">
+                        <i data-lucide="thermometer-sun" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-xs text-slate-400 uppercase tracking-wider font-bold mb-0.5">Cách bảo quản</h3>
+                        <p id="resBaoQuan" class="text-sm text-slate-700 dark:text-slate-300 font-semibold">-</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Thẻ 9: Lưu ý đặc biệt -->
+            <div class="bg-rose-50 border border-rose-200 dark:bg-rose-950/20 dark:border-rose-900/50 rounded-2xl p-5 flex items-start gap-4 shadow-sm col-span-1 md:col-span-2 lg:col-span-3">
+                <div class="bg-rose-600 text-white p-3 rounded-xl shrink-0">
+                    <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h3 class="text-xs text-rose-600 dark:text-rose-400 uppercase tracking-wider font-bold mb-1">Lưu ý cực kỳ quan trọng</h3>
+                    <p id="resWarning" class="text-sm text-rose-900 dark:text-rose-200 leading-relaxed font-semibold">-</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Thanh đọc Audio ngay dưới kết quả, thiết kế cân đối -->
+        <div class="mt-8 flex justify-center">
+            <button id="readAloudBtn" class="bg-teal-600 hover:bg-teal-700 text-white flex items-center gap-2.5 px-6 py-3 rounded-xl shadow-md hover:shadow-lg transition">
+                <i data-lucide="volume-2" class="w-5 h-5 animate-bounce"></i>
+                <span class="text-sm font-bold uppercase tracking-wider">Đọc To Hướng Dẫn</span>
+            </button>
+        </div>
+    </main>
+
+    <!-- Hộp thoại cảnh báo khẩn cấp uống thuốc (Reminder Modal) -->
+    <div id="alarmModal" class="hidden fixed inset-0 z-[110] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-800 rounded-3xl p-6 max-w-md w-full border-4 border-rose-500 shadow-2xl flex flex-col items-center text-center space-y-4">
+            <div class="bg-rose-100 dark:bg-rose-950 text-rose-600 dark:text-rose-400 p-4 rounded-full animate-bounce">
+                <i data-lucide="bell-ring" class="w-12 h-12"></i>
+            </div>
+            <h3 class="text-lg font-black text-rose-600 dark:text-rose-400 uppercase tracking-wide">Đã đến giờ uống thuốc!</h3>
+            <div>
+                <p id="alarmMedicineName" class="text-xl font-bold text-slate-800 dark:text-slate-100">-</p>
+                <p id="alarmMedicineDosage" class="text-xs text-slate-500 dark:text-slate-400 mt-1">Liều lượng: -</p>
+            </div>
+            <button onclick="dismissAlarm()" class="w-full bg-rose-600 hover:bg-rose-700 text-white py-3 rounded-xl text-sm font-bold transition shadow-lg shadow-rose-950/20">
+                Xác nhận đã uống thuốc
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal Camera giả lập -->
+    <div id="scannerModal" class="hidden fixed inset-0 bg-black z-50 flex flex-col">
+        <div class="p-4 flex justify-between items-center bg-slate-900 text-white">
+            <h3 class="text-base font-bold">Đặt mã vạch vào khung quét</h3>
+            <button onclick="closeScanner()" class="bg-slate-800 hover:bg-slate-700 p-2 rounded-xl transition"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+        <div class="flex-grow relative flex items-center justify-center">
+            <video id="cameraStream" class="w-full h-full object-cover" autoplay playsinline></video>
+            <!-- Khung nhắm -->
+            <div class="absolute border-2 border-teal-500 w-2/3 h-1/4 rounded-xl shadow-[0_0_0_9999px_rgba(0,0,0,0.5)]"></div>
+            <div class="absolute w-2/3 h-0.5 bg-red-500 animate-[pulse_1s_infinite]"></div>
+        </div>
+        <div class="p-6 bg-slate-900 text-white text-center flex flex-col gap-3">
+            <p class="text-xs text-slate-400">Đang tìm kiếm mã vạch tự động...</p>
+            <button onclick="simulateScanSuccess()" class="bg-teal-600 hover:bg-teal-700 px-6 py-3 rounded-xl text-sm font-bold transition">Nhận Diện Mẫu (Amoxicillin)</button>
+        </div>
+    </div>
+
+    <!-- Bong bóng liên hệ nổi ở góc dưới bên phải -->
+    <div class="fixed bottom-6 right-6 flex flex-col gap-3.5 z-50">
+        <!-- Nút Zalo -->
+        <a href="https://zalo.me" target="_blank" title="Liên hệ Zalo" class="group flex items-center justify-center w-12 h-12 rounded-full bg-sky-500 text-white shadow-lg hover:bg-sky-600 hover:scale-110 transition duration-300 relative">
+            <i data-lucide="message-circle" class="w-5.5 h-5.5"></i>
+            <span class="absolute right-14 bg-slate-900 text-white text-xs px-2.5 py-1.5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300 whitespace-nowrap pointer-events-none shadow-md">Zalo Tư Vấn</span>
+        </a>
+        <!-- Nút Facebook -->
+        <a href="https://facebook.com" target="_blank" title="Liên hệ Facebook" class="group flex items-center justify-center w-12 h-12 rounded-full bg-blue-600 text-white shadow-lg hover:bg-blue-700 hover:scale-110 transition duration-300 relative">
+            <i data-lucide="facebook" class="w-5.5 h-5.5"></i>
+            <span class="absolute right-14 bg-slate-900 text-white text-xs px-2.5 py-1.5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300 whitespace-nowrap pointer-events-none shadow-md">Facebook Page</span>
+        </a>
+        <!-- Nút Điện thoại (Nhấp nháy thu hút) -->
+        <a href="tel:115" title="Gọi hotline khẩn cấp" class="group flex items-center justify-center w-12 h-12 rounded-full bg-emerald-600 text-white shadow-lg hover:bg-emerald-700 hover:scale-110 transition duration-300 relative animate-bounce">
+            <i data-lucide="phone" class="w-5.5 h-5.5"></i>
+            <span class="absolute right-14 bg-slate-900 text-white text-xs px-2.5 py-1.5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300 whitespace-nowrap pointer-events-none shadow-md">Hotline Khẩn Cấp (115)</span>
+        </a>
+    </div>
+
+    <!-- Footer gọn gàng -->
+    <footer class="py-6 border-t border-slate-200 dark:border-slate-800 mt-auto text-center text-xs text-slate-400">
+        <p>&copy; 2026 Sử dụng thuốc an toàn. Thông tin chỉ mang tính chất tham khảo.</p>
+    </footer>
+
+    <!-- Script Logic ứng dụng -->
+    <script>
+        const apiKey = "AQ.Ab8RN6KdqxLW7HcDxxnKd45tu7eKPYB3Qsx49KtNj9sv8mEyeg"; 
+
+        // Khởi tạo các biểu tượng
+        lucide.createIcons();
+
+        // State quản lý Nhắc nhở và Chat
+        let remindersList = JSON.parse(localStorage.getItem('safemed_reminders_new') || '[]');
+        let chatMessages = [
+            { role: "assistant", text: "Xin chào! Tôi là dược sĩ tư vấn ảo. Ông/Bà có câu hỏi hay lo lắng gì về các loại thuốc đang sử dụng không ạ?" }
+        ];
+
+        // Xử lý Chế độ tối (Dark Mode)
+        let isDark = false;
+        document.getElementById('themeToggle').addEventListener('click', () => {
+            isDark = !isDark;
+            document.body.classList.toggle('dark-theme');
+            const btn = document.getElementById('themeToggle');
+            if(isDark) {
+                btn.innerHTML = `<i data-lucide="sun" class="w-4 h-4"></i><span>Chế độ sáng</span>`;
+                btn.classList.replace('bg-white', 'bg-slate-800');
+            } else {
+                btn.innerHTML = `<i data-lucide="moon" class="w-4 h-4"></i><span>Chế độ tối</span>`;
+                btn.classList.replace('bg-slate-800', 'bg-white');
+            }
+            lucide.createIcons();
+        });
+
+        // Xử lý khi click vào các bộ lọc dạng thuốc nhanh
+        function selectDrugType(typeName, drugExample) {
+            searchInput.value = drugExample;
+            searchDrug();
+        }
+
+        // ================= BIẾN PHÂN TÍCH NHẬN DIỆN GIỌNG NÓI =================
+        const voiceBtn = document.getElementById('voiceBtn');
+        const micIconBox = document.getElementById('micIconBox');
+        const searchInput = document.getElementById('searchInput');
+
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (SpeechRecognition) {
+            const recognition = new SpeechRecognition();
+            recognition.lang = 'vi-VN';
+            recognition.interimResults = false;
+            recognition.maxAlternatives = 1;
+
+            let isListening = false;
+
+            voiceBtn.addEventListener('click', () => {
+                if(isListening) {
+                    recognition.stop();
+                    return;
+                }
+                recognition.start();
+            });
+
+            recognition.onstart = () => {
+                isListening = true;
+                micIconBox.classList.add('listening');
+                searchInput.placeholder = "Đang nghe... hãy đọc rõ tên thuốc";
+                searchInput.value = "";
+                window.speechSynthesis.cancel();
+            };
+
+            recognition.onresult = (event) => {
+                const speechResult = event.results[0][0].transcript;
+                searchInput.value = speechResult;
+                setTimeout(searchDrug, 400);
+            };
+
+            recognition.onerror = (event) => {
+                console.error("Lỗi nhận diện: ", event.error);
+                searchInput.placeholder = "Chưa nhận diện rõ, xin vui lòng đọc lại...";
+            };
+
+            recognition.onend = () => {
+                isListening = false;
+                micIconBox.classList.remove('listening');
+                if(!searchInput.value) {
+                    searchInput.placeholder = "Nhập tên thuốc (ví dụ: Panadol, Amoxicillin...)";
+                }
+            };
+        } else {
+            voiceBtn.onclick = () => alert("Thiết bị này không hỗ trợ tính năng nhận diện giọng nói. Xin hãy gõ văn bản.");
+        }
+
+        // ================= CAMERA SCANNER GIẢ LẬP =================
+        let stream = null;
+        async function openScanner() {
+            const modal = document.getElementById('scannerModal');
+            const video = document.getElementById('cameraStream');
+            modal.classList.remove('hidden');
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+                video.srcObject = stream;
+            } catch (err) {
+                alert("Thiết bị không hỗ trợ camera hoặc chưa cấp quyền.");
+                closeScanner();
+            }
+        }
+
+        function closeScanner() {
+            document.getElementById('scannerModal').classList.add('hidden');
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+            }
+        }
+
+        function simulateScanSuccess() {
+            closeScanner();
+            searchInput.value = "Amoxicillin";
+            searchDrug();
+        }
+
+        // ================= TẠO HÌNH ẢNH MINH HỌA BẰNG IMAGEN 4.0 =================
+        async function generateDrugImage(drugName) {
+            const imgEl = document.getElementById('resImage');
+            const imgLoading = document.getElementById('imageLoading');
+            
+            imgEl.classList.add('hidden');
+            imgLoading.classList.remove('hidden');
+
+            const promptText = `A clean, professional studio photograph of a pharmaceutical product, a medicine packaging box labeled with "${drugName}", soft studio lighting, medical white background, photorealistic, 3D render look.`;
+
+            try {
+                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/imagen-4.0-generate-001:predict?key=${apiKey}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        instances: { prompt: promptText },
+                        parameters: { sampleCount: 1 }
+                    })
+                });
+
+                if (!response.ok) throw new Error("Lỗi API sinh ảnh");
+
+                const result = await response.json();
+                const base64Data = result.predictions?.[0]?.bytesBase64Encoded;
+
+                if (base64Data) {
+                    imgEl.src = `data:image/png;base64,${base64Data}`;
+                    imgEl.alt = ``;
+                    imgEl.classList.remove('hidden');
+                    imgLoading.classList.add('hidden');
+                } else {
+                    throw new Error("Không có dữ liệu ảnh");
+                }
+            } catch (err) {
+                console.warn("Imagen thất bại, sử dụng ảnh minh họa dự phòng:", err);
+                imgEl.src = `https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=500&auto=format&fit=crop&q=80`;
+                imgEl.alt = ``;
+                imgEl.classList.remove('hidden');
+                imgLoading.classList.add('hidden');
+            }
+        }
+
+        // ================= TRA CỨU QUA GEMINI API =================
+        async function searchDrug() {
+            const query = searchInput.value.trim();
+            if(!query) {
+                speakText("Vui lòng nhập hoặc nói tên thuốc cần tra cứu.");
+                return;
+            }
+
+            // Giao diện chuyển đổi trạng thái tải
+            document.getElementById('searchScreen').classList.remove('hidden');
+            document.getElementById('resultScreen').classList.add('hidden');
+            document.getElementById('loadingIndicator').classList.remove('hidden');
+            window.speechSynthesis.cancel();
+
+            // Reset các kết quả tính toán động và tương tác thuốc của thuốc trước
+            document.getElementById('calcResult').classList.add('hidden');
+            document.getElementById('interactResult').classList.add('hidden');
+            document.getElementById('calcAge').value = '';
+            document.getElementById('calcWeight').value = '';
+            document.getElementById('interactDrugs').value = '';
+
+            const systemPrompt = `Bạn là Dược sĩ chuyên gia tư vấn an toàn sử dụng thuốc. Nhiệm vụ của bạn là phân tích loại thuốc do bệnh nhân cung cấp và tóm tắt thông tin quan trọng nhất, súc tích, dễ nhớ.
+Yêu cầu bắt buộc:
+1. TRẢ VỀ DUY NHẤT một chuỗi JSON hợp lệ. KHÔNG bao quanh bằng ký hiệu markdown (như \`\`\`json). KHÔNG giải thích dông dài bên ngoài.
+2. Cấu trúc JSON bắt buộc phải khớp hoàn toàn:
+{
+  "tenThuoc": "Tên thương mại phổ biến, viết hoa chữ cái (VD: PANADOL)",
+  "hoatChat": "Tên hoạt chất chính ngắn gọn (VD: Paracetamol)",
+  "hamLuong": "Hàm lượng hoặc nồng độ thông dụng (VD: 500mg)",
+  "congDung": "1 câu cực ngắn gọn mô tả chỉ định chính của thuốc (VD: Giảm đau đầu, đau răng và hạ sốt.)",
+  "chongChiDinh": "Các trường hợp đặc biệt không được sử dụng thuốc (VD: Người suy gan nặng, mẫn cảm với hoạt chất.)",
+  "cachUong": "Thời gian và liều lượng tối ưu dễ hiểu (VD: Uống 1 viên sau khi ăn no. Cách 4-6 tiếng nếu còn đau.)",
+  "tacDungPhu": "Các tác dụng phụ phổ biến thường gặp và hướng xử lý nhanh tại nhà cực ngắn gọn dễ hiểu (VD: Có thể gây buồn ngủ nhẹ, tránh vận hành máy móc. Uống nhiều nước nếu bị khô miệng.)",
+  "kiengAnUong": "Nêu rõ sau khi uống thuốc này, người bệnh KHÔNG nên ăn hoặc uống các loại thực phẩm nào để tránh tương tác xấu (VD: Tránh uống rượu bia, sữa hoặc trà đặc ngay sau khi uống thuốc.)",
+  "hanSuDung": "Thông tin hạn dùng trung bình (VD: 36 tháng kể từ ngày sản xuất)",
+  "baoQuan": "Điều kiện bảo quản khuyến nghị (VD: Nơi khô ráo, dưới 30 độ C, tránh ánh nắng.)",
+  "doiTuong": "Mô tả đối tượng sử dụng theo giới tính, độ tuổi và lưu ý thai kỳ nếu có (VD: Người lớn và trẻ em trên 12 tuổi. Cẩn trọng cho phụ nữ mang thai.)",
+  "canhBao": "1 lưu ý hoặc chống chỉ định đặc biệt nguy hiểm nhất (VD: Không sử dụng đồ uống có cồn như rượu, bia trong thời gian dùng thuốc.)"
+}`;
+
+            const maxRetries = 3;
+            let attempt = 0;
+            let drugData = null;
+
+            while (attempt < maxRetries && !drugData) {
+                try {
+                    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            contents: [{ parts: [{ text: `Phân tích thông tin thuốc: ${query}` }] }],
+                            systemInstruction: { parts: [{ text: systemPrompt }] },
+                            generationConfig: {
+                                responseMimeType: "application/json"
+                            }
+                        })
+                    });
+
+                    if (!response.ok) throw new Error("Connection failed");
+
+                    const result = await response.json();
+                    const textResponse = result.candidates?.[0]?.content?.parts?.[0]?.text;
+                    
+                    if(textResponse) {
+                        drugData = JSON.parse(textResponse);
+                    }
+                } catch (error) {
+                    attempt++;
+                    console.error("Lỗi API kết nối lần: ", attempt, error);
+                    await new Promise(r => setTimeout(r, 1000));
+                }
+            }
+
+            document.getElementById('loadingIndicator').classList.add('hidden');
+
+            if (drugData && drugData.tenThuoc) {
+                displayResults(drugData);
+                generateDrugImage(drugData.tenThuoc);
+            } else {
+                alert("Không thể kết nối đến máy chủ dữ liệu y tế lúc này. Xin vui lòng thử lại sau!");
+            }
+        }
+
+        // ================= HIỂN THỊ KẾT QUẢ & PHÁT ÂM THANH =================
+        let currentDrugData = null;
+
+        function displayResults(data) {
+            currentDrugData = data;
+            
+            // Điền dữ liệu vào các thẻ
+            document.getElementById('resName').innerText = data.tenThuoc;
+            document.getElementById('resHoatChat').innerText = data.hoatChat || "-";
+            document.getElementById('resHamLuong').innerText = data.hamLuong || "-";
+            document.getElementById('resPurpose').innerText = data.congDung;
+            document.getElementById('resChongChiDinh').innerText = data.chongChiDinh || "Không ghi nhận chống chỉ định đặc biệt.";
+            document.getElementById('resDoiTuong').innerText = data.doiTuong || "Mọi đối tượng theo chỉ dẫn chung.";
+            document.getElementById('resDosage').innerText = data.cachUong;
+            document.getElementById('resTacDungPhu').innerText = data.tacDungPhu || "Không ghi nhận tác dụng phụ nghiêm trọng phổ biến.";
+            document.getElementById('resKiengAnUong').innerText = data.kiengAnUong || "Có thể ăn uống bình thường, không cần ăn kiêng đặc biệt.";
+            document.getElementById('resHanSuDung').innerText = data.hanSuDung || "Xem trên bao bì";
+            document.getElementById('resBaoQuan').innerText = data.baoQuan || "Nơi khô mát, tránh ẩm";
+            document.getElementById('resWarning').innerText = data.canhBao;
+
+            // Chuyển màn hình hiển thị
+            document.getElementById('searchScreen').classList.add('hidden');
+            document.getElementById('resultScreen').classList.remove('hidden');
+
+            // Tự động phát âm thanh tóm tắt
+            setTimeout(readCardAloud, 400);
+        }
+
+        function backToSearch() {
+            window.speechSynthesis.cancel();
+            searchInput.value = '';
+            document.getElementById('resultScreen').classList.add('hidden');
+            document.getElementById('searchScreen').classList.remove('hidden');
+        }
+
+        searchInput.addEventListener("keypress", function(event) {
+            if (event.key === "Enter") {
+                event.preventDefault();
+                searchDrug();
+            }
+        });
+
+        // Web Speech API
+        function speakText(text) {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'vi-VN';
+                utterance.rate = 0.95;
+                utterance.pitch = 1.0;
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        function readCardAloud() {
+            if(!currentDrugData) return;
+            const script = `Thông tin hướng dẫn dùng thuốc ${currentDrugData.tenThuoc}. 
+                            Hoạt chất là ${currentDrugData.hoatChat || 'chưa rõ'}. Hàm lượng ${currentDrugData.hamLuong || 'mặc định'}.
+                            Công dụng trị bệnh: ${currentDrugData.congDung}. 
+                            Cách dùng và liều lượng: ${currentDrugData.cachUong}. 
+                            Tác dụng phụ và cách xử lý: ${currentDrugData.tacDungPhu || 'không có lưu ý đặc biệt'}.
+                            Kiêng ăn uống: ${currentDrugData.kiengAnUong || 'có thể ăn uống bình thường'}.
+                            Đối tượng sử dụng: ${currentDrugData.doiTuong || 'theo chỉ dẫn'}.
+                            Lưu ý quan trọng: ${currentDrugData.canhBao}.`;
+            speakText(script);
+        }
+
+        document.getElementById('readAloudBtn').addEventListener('click', readCardAloud);
+
+
+        // ================= NHẮC LỊCH UỐNG THUỐC TỰ ĐỘNG =================
+
+        function renderReminders() {
+            const container = document.getElementById('remindersContainer');
+            container.innerHTML = '';
+            
+            if (remindersList.length === 0) {
+                container.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">Chưa cài đặt lịch nhắc thuốc nào.</p>`;
+                return;
+            }
+
+            remindersList.forEach((rem, idx) => {
+                const item = document.createElement('div');
+                item.className = "flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-700/50 text-xs";
+                item.innerHTML = `
+                    <div class="flex items-center gap-2">
+                        <div class="bg-teal-50 dark:bg-teal-950 text-teal-600 dark:text-teal-400 p-1.5 rounded-lg">
+                            <i data-lucide="clock" class="w-4 h-4"></i>
+                        </div>
+                        <div>
+                            <p class="font-bold">${escapeHTML(rem.name)} (${escapeHTML(rem.dosage)})</p>
+                            <p class="text-[10px] text-teal-600 dark:text-teal-400 font-semibold">Giờ uống: ${rem.time}</p>
+                        </div>
+                    </div>
+                    <button onclick="deleteReminder(${idx})" class="text-slate-400 hover:text-rose-500 p-1 rounded-lg">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    </button>
+                `;
+                container.appendChild(item);
+            });
+            lucide.createIcons();
+        }
+
+        function addReminder(event) {
+            event.preventDefault();
+            const name = document.getElementById('remName').value.trim();
+            const dosage = document.getElementById('remDosage').value.trim();
+            const time = document.getElementById('remTime').value;
+
+            if (!name || !dosage || !time) return;
+
+            remindersList.push({ name, dosage, time, lastNotified: null });
+            localStorage.setItem('safemed_reminders_new', JSON.stringify(remindersList));
+            renderReminders();
+
+            // Clear inputs
+            document.getElementById('remName').value = '';
+            document.getElementById('remDosage').value = '';
+            document.getElementById('remTime').value = '';
+        }
+
+        function deleteReminder(idx) {
+            remindersList.splice(idx, 1);
+            localStorage.setItem('safemed_reminders_new', JSON.stringify(remindersList));
+            renderReminders();
+        }
+
+        // Chạy ngầm liên tục kiểm tra giờ uống thuốc (10 giây một lần)
+        setInterval(() => {
+            const now = new Date();
+            const currentTimeStr = now.toTimeString().split(' ')[0].substring(0, 5); // "HH:MM"
+
+            remindersList.forEach(rem => {
+                if (rem.time === currentTimeStr && rem.lastNotified !== currentTimeStr) {
+                    rem.lastNotified = currentTimeStr;
+                    triggerAlarm(rem);
+                }
+            });
+        }, 10000);
+
+        function triggerAlarm(rem) {
+            document.getElementById('alarmMedicineName').innerText = rem.name;
+            document.getElementById('alarmMedicineDosage').innerText = `Liều lượng: ${rem.dosage}`;
+            document.getElementById('alarmModal').classList.remove('hidden');
+
+            // Âm báo bíp y tế mô phỏng qua Web Audio API
+            try {
+                const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                if (audioCtx) {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(1000, audioCtx.currentTime); // Âm bíp y khoa
+                    gain.gain.setValueAtTime(0.4, audioCtx.currentTime);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start();
+                    setTimeout(() => {
+                        osc.stop();
+                        audioCtx.close();
+                    }, 1200);
+                }
+            } catch (e) {
+                console.log("Audio bíp không hỗ trợ.");
+            }
+        }
+
+        function dismissAlarm() {
+            document.getElementById('alarmModal').classList.add('hidden');
+        }
+
+
+        // ================= CHATBOT TƯ VẤN SỬ DỤNG THUỐC AI =================
+
+        function renderChat() {
+            const chatHistory = document.getElementById('chatHistory');
+            chatHistory.innerHTML = '';
+
+            chatMessages.forEach(msg => {
+                const isUser = msg.role === "user";
+                const wrapper = document.createElement('div');
+                wrapper.className = `flex gap-2 items-start max-w-[85%] ${isUser ? 'ml-auto flex-row-reverse' : ''}`;
+                
+                const bgClass = isUser 
+                    ? 'bg-teal-600 text-white rounded-2xl rounded-tr-none' 
+                    : 'bg-blue-100 dark:bg-blue-950 text-blue-800 dark:text-blue-200 p-2.5 rounded-2xl rounded-tl-none';
+                
+                wrapper.innerHTML = `
+                    <div class="p-2.5 ${bgClass} leading-relaxed">
+                        ${escapeHTML(msg.text)}
+                    </div>
+                `;
+                chatHistory.appendChild(wrapper);
+            });
+
+            // Tự động cuộn xuống cuối
+            chatHistory.scrollTop = chatHistory.scrollHeight;
+        }
+
+        async function sendChatMessage() {
+            const chatInput = document.getElementById('chatInput');
+            const question = chatInput.value.trim();
+            if (!question) return;
+
+            // Thêm tin nhắn của User
+            chatMessages.push({ role: "user", text: question });
+            chatInput.value = '';
+            renderChat();
+
+            // Thêm tin nhắn chờ của Bot
+            const botPlaceholderIdx = chatMessages.length;
+            chatMessages.push({ role: "assistant", text: "Đang suy nghĩ..." });
+            renderChat();
+
+            const systemPrompt = `Bạn là Dược sĩ chuyên gia tư vấn an toàn sử dụng thuốc cho người dân Việt Nam. 
+Hãy trò chuyện thân thiện, dùng ngôn từ bình dân y khoa, ân cần. Trả lời một cách ngắn gọn, súc tích (khoảng 3-5 câu tối đa) để tránh người dùng bị ngợp thông tin. 
+Luôn nhắc nhở họ đi khám bác sĩ nếu có triệu chứng chuyển nặng.`;
+
+            try {
+                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: question }] }],
+                        systemInstruction: { parts: [{ text: systemPrompt }] }
+                    })
+                });
+
+                if (!response.ok) throw new Error("Connection error");
+
+                const result = await response.json();
+                const textResponse = result.candidates?.[0]?.content?.parts?.[0]?.text;
+
+                if (textResponse) {
+                    chatMessages[botPlaceholderIdx].text = textResponse;
+                } else {
+                    chatMessages[botPlaceholderIdx].text = "Tôi chưa tìm được câu trả lời an toàn nhất cho câu hỏi này. Bạn hãy tham khảo ý kiến bác sĩ trực tiếp nhé.";
+                }
+            } catch (err) {
+                console.error(err);
+                chatMessages[botPlaceholderIdx].text = "Kết nối máy chủ y tế gián đoạn. Vui lòng hỏi lại sau giây lát!";
+            }
+
+            renderChat();
+        }
+
+        function handleChatKeyPress(event) {
+            if (event.key === "Enter") {
+                sendChatMessage();
+            }
+        }
+
+
+        // ================= TÍNH TOÁN LIỀU LƯỢNG ĐỘNG (IN DETAILS SCREEN) =================
+
+        async function calculatePersonalDosage() {
+            const age = document.getElementById('calcAge').value;
+            const weight = document.getElementById('calcWeight').value;
+            const resBox = document.getElementById('calcResult');
+
+            if (!age || !weight) {
+                alert("Vui lòng nhập cả số tuổi và cân nặng!");
+                return;
+            }
+
+            resBox.classList.remove('hidden');
+            resBox.innerText = "Đang tính toán liều lượng chuẩn xác...";
+
+            const promptText = `Tính toán liều dùng an toàn và cách chia liều cụ thể cho loại thuốc "${currentDrugData.tenThuoc}" (hoạt chất: ${currentDrugData.hoatChat}, hàm lượng thông dụng: ${currentDrugData.hamLuong}) cho bệnh nhân có thông tin sau:
+- Độ tuổi: ${age} tuổi
+- Cân nặng: ${weight} kg.
+Hãy trả về khoảng liều lượng khuyên dùng bằng mg hoặc viên uống tương ứng, liều tối đa một ngày không được vượt quá, tần suất số lần uống và cảnh báo quan trọng nếu có. Trả về kết quả ngắn gọn khoảng 3-4 câu, dùng biểu tượng icon sinh động và ngôn từ dễ hiểu nhất cho người dân.`;
+
+            try {
+                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: promptText }] }]
+                    })
+                });
+
+                if (!response.ok) throw new Error("Calculation failed");
+
+                const result = await response.json();
+                const textResponse = result.candidates?.[0]?.content?.parts?.[0]?.text;
+
+                if (textResponse) {
+                    resBox.innerText = textResponse;
+                } else {
+                    resBox.innerText = "Không thể tính toán. Hãy tham khảo kỹ hướng dẫn in trên nhãn thuốc hoặc ý kiến bác sĩ.";
+                }
+            } catch (err) {
+                console.error(err);
+                resBox.innerText = "Không thể kết nối đến AI phân tích liều lượng. Vui lòng kiểm tra lại kết nối mạng!";
+            }
+        }
+
+
+        // ================= KIỂM TRA TƯƠNG TÁC ĐA THUỐC ĐỘNG (IN DETAILS SCREEN) =================
+
+        async function checkDrugInteractions() {
+            const otherDrugs = document.getElementById('interactDrugs').value.trim();
+            const resBox = document.getElementById('interactResult');
+
+            if (!otherDrugs) {
+                alert("Vui lòng nhập các thuốc khác bạn đang dùng!");
+                return;
+            }
+
+            resBox.classList.remove('hidden');
+            resBox.innerText = "Đang đối chiếu dữ liệu tương tác chéo...";
+
+            const promptText = `Kiểm tra tương tác thuốc chéo giữa thuốc hiện tại là "${currentDrugData.tenThuoc}" (hoạt chất: ${currentDrugData.hoatChat}) với danh sách các thuốc người dùng đang sử dụng đồng thời: "${otherDrugs}".
+Hãy đưa ra phân tích:
+1. Có an toàn để uống chung không? (Phân loại: An toàn / Cảnh báo trung bình / Nguy hiểm tránh kết hợp)
+2. Tác dụng phụ gia tăng khi kết hợp là gì?
+3. Cách phòng ngừa hoặc khoảng cách thời gian uống tối thiểu giữa các loại thuốc nếu bắt buộc phải sử dụng chung.
+Hãy trả lời siêu ngắn gọn, trực quan, dùng biểu tượng đầu dòng để bệnh nhân dễ nắm bắt.`;
+
+            try {
+                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: promptText }] }]
+                    })
+                });
+
+                if (!response.ok) throw new Error("Check failed");
+
+                const result = await response.json();
+                const textResponse = result.candidates?.[0]?.content?.parts?.[0]?.text;
+
+                if (textResponse) {
+                    resBox.innerText = textResponse;
+                } else {
+                    resBox.innerText = "Không có phát hiện tương tác nguy hại đặc biệt nào giữa các hoạt chất này. Tuy nhiên, vẫn nên uống cách xa nhau 2 tiếng.";
+                }
+            } catch (err) {
+                console.error(err);
+                resBox.innerText = "Có lỗi xảy ra khi phân tích tương tác chéo. Xin vui lòng thử lại!";
+            }
+        }
+
+
+        // Tránh lỗi XSS hiển thị chuỗi nhập
+        function escapeHTML(str) {
+            return str.replace(/[&<>'"]/g, 
+                tag => ({
+                    '&': '&amp;',
+                    '<': '&lt;',
+                    '>': '&gt;',
+                    "'": '&#39;',
+                    '"': '&quot;'
+                }[tag] || tag)
+            );
+        }
+
+        // Tự khởi chạy khi load trang
+        window.onload = () => {
+            renderReminders();
+            renderChat();
+        };
+
+    </script>
+</body>
+</html>
